@@ -5,10 +5,14 @@ please report it: see "Report a problem" in the [README](README.md#report-a-prob
 
 ## This beta
 
-- It is not code-signed. The first time, Windows SmartScreen says "Windows protected your PC":
-  click More info, then Run anyway. Some antivirus programs may also warn about it.
+- It is code-signed, but new. The first time, Windows SmartScreen may still say "Windows protected
+  your PC": click More info, then Run anyway. Some antivirus programs may also warn about it.
 - It has been tried on two PCs only.
-- With Smart App Control on, it will not run.
+- It has not been tried with Smart App Control on.
+- Downloading the zip with a browser on a PC that has never run RimOxide has not been tried: the
+  test downloads did not go through SmartScreen's first-run warning.
+- A GOG copy of the game is found from the registry, which has been tested against stand-ins only,
+  not against a real GOG install.
 - There is no installer. The download is a zip: unzip it and run rimoxide.exe.
 - Windows only. Tested with RimWorld 1.7.
 - A Steam copy of the game is found by itself. Any other copy is found once it has been started at
@@ -71,10 +75,7 @@ please report it: see "Report a problem" in the [README](README.md#report-a-prob
 
 ## Look and layout
 
-- In the Backups window the table can look cramped when backup names are long.
-- At 150% Windows scaling the top bar can drop the number of inactive mods; the number of active mods stays.
-- In the light look some secondary text reads thin.
-- With Windows at 150% and the Details panel at its narrowest, the two buttons at its bottom are cut short.
+- The Appearance page in Settings is taller than its window and shows a scroll bar.
 - On the update log page, a row's menu opened with the keyboard near the bottom can cover the row it
   belongs to.
 

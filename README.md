@@ -12,7 +12,7 @@ You can bring your mod lists, rules and colours over from the mod manager you us
 
 This is a beta. Back up your saves and mod lists before you use it.
 
-It is an early beta: it is not code-signed and has been tried on two PCs only.
+It is an early beta: it is code-signed, but it has been tried on two PCs only.
 
 To get it, see [Download](#download) below.
 
@@ -74,17 +74,15 @@ Unzip it into any folder you like and run rimoxide.exe. Nothing is installed.
 
 ## Windows may warn you the first time
 
-RimOxide is new and this beta is not code-signed, so Windows does not recognise it yet.
+This beta is code-signed, but RimOxide is new, so Windows may not recognise it yet.
 
 - **"Windows protected your PC"**: click **More info**, check that the app is rimoxide.exe, then click **Run anyway**.
   This comes back for each new version until Windows learns the file.
 - **Edge says the file "isn't commonly downloaded"**: open Downloads (Ctrl+J), click the "..." next to the file,
   choose **Keep**, then **Show more** and **Keep anyway**.
-- **Smart App Control blocks it with no "Run anyway" button**: Smart App Control allows no unsigned app
-  that Microsoft does not know yet, and it has no exception for one app.
+- **Smart App Control**: this beta is signed, so Smart App Control should let it run. That has not been tried yet.
+  If it blocks RimOxide there is no "Run anyway" button and no exception for one app; please tell us.
   You can see whether it is on in **Settings > Windows Security > App & browser control**.
-  While it is on, RimOxide will not run until a signed release exists.
-  You can wait for that, or turn Smart App Control off. Recent Windows versions let you turn it back on later.
 
 ## Check your download
 

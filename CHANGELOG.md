@@ -2,6 +2,50 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.5
+
+Built on 2026-12-08. The first signed build. Nearly all of it is one piece of work: colours. The
+whole window was gone over for colour, contrast and depth, and you can now pick how it looks.
+
+- New: twenty-four ready-made colour sets, each in a dark and a light shade, in
+  Settings > Appearance. The set in use carries a moon and a sun to switch between the two.
+- New: Match Windows takes the dark or light shade from your Windows setting, over whichever set
+  you picked.
+- New: make your own colour set from seven colours, down to the colour of the selected mod, the
+  sidebar's current page and the profile box.
+- The sidebar has a Theme menu, so you can switch without opening Settings.
+- Panels, lists, menus and windows sit on clear tone steps. In the dark looks a menu, window or
+  dialog no longer reads as one slab with the page behind it, and a dialog dims the page.
+- The selected row, a hovered row and the problem colours stand apart in every set.
+- Text, scroll handles and the counts on the top bar are easier to read, and the light look's
+  secondary text is darker.
+- A mod's error or caution word reads as a small stamp on its row, so a long list is calmer.
+- Mod descriptions draw headings, bold, links and bullets, and keep the line breaks the author
+  wrote.
+- Details shows less until you ask for more: the mod's name on a plate, a fixed picture box, and an
+  UPDATE badge when a newer copy is waiting.
+- A requirement RimWorld does not check for itself says NOT CHECKED instead of reading as a problem.
+- The Workshop tab follows your colours, and a mod's page there reads in every shade.
+- New: Instant tooltips in Settings > Appearance. The top bar's icon buttons show their tooltip at
+  once instead of waiting.
+- Settings groups each page's rows under headings.
+- A status message stays up long enough to read.
+- Dragging a mod no longer starts from a click you meant as a scroll, and small controls take a
+  bigger click area.
+- At 150% Windows scaling the top bar keeps the number of inactive mods, and the buttons under
+  Details are no longer cut short.
+- The Saves window opens at its full height and ends on a whole row.
+- The Backups table has room for its words, and four-digit counts fit.
+- After you switch profile, the hover says the list is not saved to the game yet.
+- Before an update, a mod you downloaded without Steam now reports the version it really has.
+
+Good to know:
+
+- Do not go back to an older beta after using a newer one.
+- This build is code-signed, but the signature is new: Windows may still warn about it the first
+  time.
+- It has been tried on two PCs only.
+
 ## 0.9.0-beta.4
 
 Built on 2026-11-22.
