@@ -2,6 +2,21 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.6
+
+2026-12-12
+
+- SteamCMD setup can now accept an updated download from Valve. If the files differ from the
+  known copy, RimOxide checks the Windows signature on the program before installing it.
+- Steam download progress stays within the reported total and no longer moves backwards when
+  Steam sends an older progress update. Completed items show their full size.
+- The Workshop cache loads in the background so you can keep using the mod list while it loads.
+- On narrower windows, the toolbar keeps the **Sort** and **Sort and play** labels whenever
+  they fit. **Sort** previews the order. **Sort and play** saves it and starts the game.
+- RimOxide now distinguishes a missing About.xml from a file it could not read, even when
+  Windows reports errors in another language.
+- RimOxide warns you if settings.toml is larger than 1 MB and leaves the file in place.
+
 ## 0.9.0-beta.5
 
 Built on 2026-12-08. The first signed build. Nearly all of it is one piece of work: colours. The
