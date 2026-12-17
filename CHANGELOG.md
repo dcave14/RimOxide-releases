@@ -2,6 +2,27 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.7
+
+2026-12-17
+
+- New: **Copy display settings from shared settings** in Own settings and saves. For a profile
+  with its own folder it brings your usual display mode, resolution, window position and UI
+  scale into that profile. You see each value before and after, nothing else in the file
+  changes, and the earlier file is kept as a backup. Key bindings, mod settings and saves stay
+  as they are.
+- Settings > Launch now says how a profile with its own settings folder really starts. RimOxide
+  always starts the game exe itself for such a profile, on its own folder, and passes Steam's
+  launch options along. Before, the page said the game would start through Steam.
+- For such a profile, **Start the game exe directly** is shown but held, with the reason: the
+  switch applies to profiles on the shared settings.
+- Extra arguments says what such a profile gets, and that `-savedatafolder` and `-mod` are
+  refused there.
+- Two launch messages no longer tell you to turn on **Start the game exe directly** for a
+  profile with its own folder, where the switch does nothing.
+- Own settings and saves: **Start with game defaults** now says that mod settings and the
+  game's display mode, resolution and key bindings start fresh in that profile.
+
 ## 0.9.0-beta.6
 
 2026-12-12
