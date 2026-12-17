@@ -2,6 +2,29 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.8
+
+2026-12-17
+
+- **Workshop browser readability, depth and polish:** Workshop browse, mod, collection,
+  discussion, changelog and extension pages now follow every theme in both light and dark
+  shades, with clearer surface stepping, subtle background texture grain, crisp category and
+  DLC `+` and `-` filter buttons, clean sidebar spacing and a flush Filter Plus settings
+  dropdown.
+- **Faster Workshop browsing:** Replaced heavy stylesheet selectors and live SVG filters with
+  pre-baked texture tiles, in-place style updates and off-screen list skipping, greatly
+  reducing style recalculations and scroll hitches on large collections.
+- **Leftover Workshop folders:** Workshop folders Steam no longer lists (such as leftover
+  texture files with no `About.xml`) now carry a **LEFTOVER** tag with an explanation on
+  hover, hold **Unsubscribe** instead of sending a false unsubscribe, recycle cleanly on
+  **Delete mod**, and can be cleared together with one confirmation showing the count,
+  folders and total size (moved to the Recycle Bin).
+- **Collection checks and updates:** **Check collection for changes** now checks the profile
+  currently in use instead of the last hovered profile, **Update profile** starts downloading
+  any mods it adds, and **Save** keeps the collection link on the profile.
+- **Dark warm accent ink:** Dark themes with warm accents (such as Dockyard Dark) keep light
+  text on accent controls instead of flipping to dark ink.
+
 ## 0.9.0-beta.7
 
 2026-12-17
