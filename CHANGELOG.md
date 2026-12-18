@@ -2,6 +2,20 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.9
+
+2026-12-17
+
+- **Custom themes** now let you choose the text and icon colors for the current
+  sidebar page and for accent buttons. Automatic colors keep labels readable on
+  bright backgrounds. The color fields also have more space before **Make automatic**.
+- **Mod source icons** show a folder for local mods and a storefront for Workshop
+  mods. When both copies are installed, the highlighted icon identifies the copy
+  on that row. Hover over the row for details.
+- **Workshop links** can open in Steam or your default browser. Right-click a mod
+  and choose **Open Workshop in Steam** or **Open Workshop in browser**.
+  **Open Workshop page** still opens inside RimOxide.
+
 ## 0.9.0-beta.8
 
 2026-12-17
