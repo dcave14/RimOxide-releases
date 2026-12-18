@@ -148,10 +148,11 @@ want them. A RimOxideData folder, if there is one, also stays.
 
 ## Updating
 
-RimOxide tells you when a newer version is out. You can turn this off in Settings, About, "Check for new versions".
+RimOxide tells you when a newer version is out, and **View update** opens Settings, About. You can turn version checks off in Settings, About, "Check for new versions".
 
-To update, download the new zip and replace rimoxide.exe. Do not go back to an older beta after using
-a newer one.
+To update by hand, close RimOxide, download the new zip from the Releases page, check its hash if you wish, and unzip it into a new empty folder or replace rimoxide.exe and its licence files together. Your profiles, checkpoints and settings stay in `%LOCALAPPDATA%\RimOxide`. Do not go back to an older version after opening a newer one.
+
+If an in-app update is ever interrupted and rimoxide.exe is missing from its folder, open that folder's `.rimoxide-update` subfolder and run `Recover RimOxide.exe` to check or restore the previous copy when it is safe to do so. If that recovery file is missing or asks for a manual repair, leave the folder as it is, download the newest compatible zip from the Releases page, check its hash, and unzip it into a new empty folder. Never delete `%LOCALAPPDATA%\RimOxide` or your profiles to fix a program update.
 
 ## Privacy
 
@@ -162,8 +163,9 @@ RimOxide has no accounts, no telemetry and no crash upload. It contacts only the
   image servers, and Valve's download server if you choose SteamCMD. Workshop downloads and
   subscriptions go through your own Steam client.
 - GitHub: the community sort rules and the Workshop database, updates of the Filter Plus
-  extension, and the check for a new RimOxide version. Once a day RimOxide asks GitHub for
-  the newest version number. GitHub sees your IP address, the time and the name "RimOxide".
+  extension, the check for a new RimOxide version, and, when you ask RimOxide to download an
+  update, that release's files. Once a day RimOxide asks GitHub for the newest version
+  number. GitHub sees your IP address, the time and the name "RimOxide".
   Nothing else is sent. You can switch it off in Settings, About, "Check for new versions".
 - The Workshop tab's extra details come from a small service run by RimOxide's author. It
   receives the Workshop item numbers on the page and, like any website, your IP address.

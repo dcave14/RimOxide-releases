@@ -6,7 +6,7 @@ The full list of code libraries inside `rimoxide.exe`, each with its licence tex
 
 ## Steam Workshop Filter Plus
 
-RimOxide's Workshop browser includes the Steam Workshop Filter Plus 1.5.1 browser extension by dcave14, which is distributed under its own MIT licence, reproduced here:
+RimOxide's Workshop browser includes the Steam Workshop Filter Plus 1.5.5 browser extension by dcave14, which is distributed under its own MIT licence, reproduced here:
 
 https://github.com/dcave14/Steam-Workshop-Filter-Plus
 
@@ -69,9 +69,14 @@ RimOxide draws its text with four font families, built into `rimoxide.exe` and n
 
 The Plex files are kept unchanged because a changed version may not use the Reserved Font Name.
 
+## Ludeon Studios source icon
+
+The Ludeon Studios mark identifies RimWorld and its official expansions. The mark
+belongs to Ludeon Studios.
+
 ## Steam source icon
 
-The Workshop indicator uses the [Steam mark](https://github.com/simple-icons/simple-icons/blob/develop/icons/steam.svg)
+The Workshop indicator and mixed-copy badge use the [Steam mark](https://github.com/simple-icons/simple-icons/blob/develop/icons/steam.svg)
 from the [Simple Icons collection](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)
 (CC0 1.0). Steam and the Steam logo are trademarks of Valve Corporation.
 

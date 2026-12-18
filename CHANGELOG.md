@@ -2,6 +2,27 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.11
+
+2026-12-18
+
+- **In-app RimOxide updater:** Starting from this version, RimOxide can download,
+  verify and install future signed RimOxide updates directly from **Settings > About**
+  (**Update RimOxide**, then **Restart and update** when you are ready). Updates verify
+  both a signed release approval and the Windows publisher signature, check the new
+  version before opening your data, and can roll back a failed startup test.
+  If an interruption leaves `rimoxide.exe` missing, run `Recover RimOxide.exe`
+  inside `.rimoxide-update` for recovery options. The manual download remains
+  available for installations that do not meet the in-app update checks.
+- **Source column and sorting:** Added an optional **Source** column in the active and
+  inactive mod lists (switched from the Columns menu). It marks official game and DLC
+  content, local Mods folders and Steam Workshop items, highlights which copy a row
+  uses when both are installed, and sorts by source with three clicks.
+- **Clearer icons:** Sharper mod source artwork and a dedicated **Save** toolbar icon
+  across standard and fractional display scales.
+- **Workshop Filter Plus 1.5.5:** Updated the bundled Workshop Filter Plus extension
+  to version 1.5.5.
+
 ## 0.9.0-beta.10
 
 2026-12-17
