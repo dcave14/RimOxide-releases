@@ -69,9 +69,15 @@ RimOxide draws its text with four font families, built into `rimoxide.exe` and n
 
 The Plex files are kept unchanged because a changed version may not use the Reserved Font Name.
 
+## Steam source icon
+
+The Workshop indicator uses the [Steam mark](https://github.com/simple-icons/simple-icons/blob/develop/icons/steam.svg)
+from the [Simple Icons collection](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)
+(CC0 1.0). Steam and the Steam logo are trademarks of Valve Corporation.
+
 ## Lucide icons
 
-Every icon in RimOxide's window is a Lucide icon, taken from tag `1.73.0` of
+RimOxide uses Lucide icons from tag `1.73.0` of
 https://github.com/lucide-icons/lucide. No Lucide file ships: the shapes of the icons are copied
 out of the Lucide set into RimOxide's code, which is therefore covered by the licences below.
 

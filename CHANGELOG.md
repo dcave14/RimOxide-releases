@@ -2,6 +2,15 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.10
+
+2026-12-17
+
+- **Mod source icons** are larger and clearer at normal and fractional display
+  scales. A folder marks local mods and the Steam logo marks Workshop mods.
+  If both copies are installed, the highlighted icon shows which copy the
+  row represents.
+
 ## 0.9.0-beta.9
 
 2026-12-17
