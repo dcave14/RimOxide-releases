@@ -164,7 +164,7 @@ RimOxide has no accounts, no telemetry and no crash upload. It contacts only the
   subscriptions go through your own Steam client.
 - GitHub: the community sort rules and the Workshop database, updates of the Filter Plus
   extension, the check for a new RimOxide version, and, when you ask RimOxide to download an
-  update, that release's files. Once a day RimOxide asks GitHub for the newest version
+  update, that release's files. Every two hours RimOxide asks GitHub for the newest version
   number. GitHub sees your IP address, the time and the name "RimOxide".
   Nothing else is sent. You can switch it off in Settings, About, "Check for new versions".
 - The Workshop tab's extra details come from a small service run by RimOxide's author. It

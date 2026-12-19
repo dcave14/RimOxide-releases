@@ -2,6 +2,20 @@
 
 The newest version is at the top.
 
+## 0.9.1
+
+2026-12-19
+
+- **Fix collection updates when Workshop items are swapped for forks:** Updating a
+  profile from a Workshop collection now keeps a mod in its existing load-order slot
+  when the collection swaps an older Workshop item for another copy or fork with the
+  same package ID, and saves the updated collection record cleanly on **Save** instead
+  of showing the same collection-changed banner again.
+- **Instant Check now and faster automatic update checks:** Added a **Check now**
+  button in **Settings > About** to check for new RimOxide versions immediately, and
+  shortened the automatic check interval from once a day to every two hours (including
+  while RimOxide stays open).
+
 ## 0.9.0-beta.12
 
 2026-12-19
