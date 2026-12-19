@@ -2,6 +2,19 @@
 
 The newest version is at the top.
 
+## 0.9.2
+
+2026-12-19
+
+- **Follow the Workshop copy chosen by a collection.** When a collection replaces a
+  mod with a different Workshop item that has the same package ID, RimOxide now
+  updates automatic copy choices after the collection update is saved. Profiles
+  already updated in 0.9.1 get the same correction when opened. You don’t need to
+  reimport the collection or unsubscribe from the old item.
+- **Keep control of duplicates.** RimOxide only switches when it can identify one
+  matching installed item. It respects manual choices and pins. Custom profiles
+  still ask you to choose between unresolved duplicates.
+
 ## 0.9.1
 
 2026-12-19
