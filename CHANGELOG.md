@@ -2,6 +2,30 @@
 
 The newest version is at the top.
 
+## 0.9.0-beta.12
+
+2026-12-19
+
+- **Shorter Profiles menu with per-profile submenus:** Each profile row now has a
+  right-edge `›` menu for its own actions (**Own settings and saves**, **Check
+  collection for changes**, **Rename…**, **Duplicate**, **Duplicate and use**, and
+  **Delete…**), which work on both active and inactive profiles without switching
+  first. **Check collection for changes** is clickable on profiles made from a
+  collection and disabled with **No collection** otherwise. Hovering a profile keeps
+  its row a single line instead of expanding with a mod diff, profiles with their own
+  folder show an inline **Own** badge, and scrolled profile lists snap to whole rows.
+- **Move an existing profile's folder:** Added **Move folder** in **Own settings and
+  saves** and in **Settings > Game & folders**. Same-drive moves happen in place;
+  cross-drive moves copy and verify every file and save first, switch the profile
+  over, and send the old copy to the Windows Recycle Bin instead of deleting it.
+- **Per-profile folder location and clearer copy preview:** Redesigned **Own settings
+  and saves** into a compact two-column dialog. Picking a **Folder location** when
+  turning own settings on now applies to just that profile without changing your
+  global default. **What gets copied** shows the exact source path, top-level folders
+  and loose files with a live total file count, while **Not copied** explains that
+  installed mods and Workshop folders stay shared alongside excluded saves, caches,
+  and logs.
+
 ## 0.9.0-beta.11
 
 2026-12-18
