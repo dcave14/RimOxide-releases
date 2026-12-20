@@ -2,6 +2,23 @@
 
 The newest version is at the top.
 
+## 0.9.3
+
+2026-12-20
+
+- **Add a Workshop collection to an existing profile.** Open the profile menu
+  and choose **Import → Add collection**. Preview what’s new before adding it
+  to the end of your list. Existing mods keep their order and copy choices.
+- **Remember extra collections.** Leave **Remember for this profile** checked
+  and save your list. Open **Added collections** on the active profile and
+  choose **Review** to check for changes whenever you like. Forgetting a
+  collection leaves its mods in your list. For a one-time import, uncheck the box.
+- **Change optional packs later.** Open **Linked collections** on a profile
+  created from a collection to change which packs it follows. You can review
+  which mods to deactivate. Shared mods stay active.
+- The **Import** and **Restored profiles** submenus now sit flush against the
+  profile menu.
+
 ## 0.9.2
 
 2026-12-19
