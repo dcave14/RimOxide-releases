@@ -1,12 +1,73 @@
 name: Test the Mac release on Apple silicon
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (leave blank for the latest release)
+        required: false
+        type: string
 
 permissions: {}
 
 jobs:
+  release-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    outputs:
+      tag: ${{ steps.assets.outputs.tag }}
+      mac_zip: ${{ steps.assets.outputs.mac_zip }}
+    steps:
+      - name: Wait for the signed Mac feed on this release
+        id: assets
+        shell: python3 {0}
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+
+          # Windows publishes first. The Mac ZIP follows, with the feed uploaded last.
+          requested = os.environ.get("RELEASE_TAG", "")
+          if os.environ["GITHUB_EVENT_NAME"] == "release" and not requested:
+              raise SystemExit("Missing release tag")
+          version_tag = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?")
+          if requested and not version_tag.fullmatch(requested):
+              raise SystemExit("Expected a RimOxide version tag")
+          endpoint = "tags/" + requested if requested else "latest"
+          api = "https://api.github.com/repos/dcave14/RimOxide-releases/releases/"
+          deadline = time.monotonic() + (3600 if os.environ["GITHUB_EVENT_NAME"] == "release" else 0)
+          while True:
+              response = subprocess.run(["curl", "-fsS", "--max-time", "30", api + endpoint], stdout=subprocess.PIPE)
+              if response.returncode == 0:
+                  release = json.loads(response.stdout)
+                  tag = release["tag_name"]
+                  if release["draft"] or (requested and tag != requested) or not version_tag.fullmatch(tag):
+                      raise SystemExit("Unexpected GitHub release")
+                  assets = release["assets"]
+                  if any(a["name"] == "rimoxide-macos.xml" and a["state"] == "uploaded" for a in assets):
+                      break
+              if time.monotonic() >= deadline:
+                  raise SystemExit("No published Mac feed found. Upload the ZIP and feed, then rerun this workflow for the release tag.")
+              print("Waiting for the Mac upload", flush=True)
+              time.sleep(120)
+
+          mac = [a for a in assets if a["name"].startswith("RimOxide-macOS-Universal-") and a["name"].endswith(".zip")]
+          expected = f"RimOxide-macOS-Universal-{tag[1:]}.zip"
+          if mac and (len(mac) != 1 or mac[0]["name"] != expected or mac[0]["state"] != "uploaded"):
+              raise SystemExit("Expected one completed Mac ZIP matching the release tag")
+          print("Checking release", tag, flush=True)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"tag={tag}", file=output)
+              print(f"mac_zip={int(bool(mac))}", file=output)
+
   native:
+    needs: release-files
     strategy:
       fail-fast: false
       matrix:
@@ -24,8 +85,13 @@ jobs:
           test "$(sysctl -n hw.optional.arm64)" = 1
       - name: Verify the public download and run headless arm64 checks
         shell: python3 {0}
+        env:
+          RELEASE_TAG: ${{ needs.release-files.outputs.tag }}
+          MAC_ZIP: ${{ needs.release-files.outputs.mac_zip }}
+          CHECK_LATEST: ${{ github.event_name == 'workflow_dispatch' && !inputs.tag }}
         run: |
           import hashlib
+          import os
           import pathlib
           import plistlib
           import re
@@ -34,7 +100,9 @@ jobs:
           import xml.etree.ElementTree as ET
 
           base = "https://github.com/dcave14/RimOxide-releases/releases/"
+          tag = os.environ["RELEASE_TAG"]
           feed_url = base + "latest/download/rimoxide-macos.xml"
+          tagged_feed = base + f"download/{tag}/rimoxide-macos.xml"
           public_key = "k7VXxClprmqPHblzKvxowOV3vycZaDpVKfcqjYdJdUs="
           bundle_id = "com.dcave14.RimOxide"
           sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
@@ -62,8 +130,12 @@ jobs:
           with tempfile.TemporaryDirectory() as folder:
               root = pathlib.Path(folder)
               feed, archive = root / "feed.xml", root / "RimOxide.zip"
-              get(feed_url, feed, 1048576)
+              get(tagged_feed, feed, 1048576)
               data = feed.read_bytes()
+              if os.environ["CHECK_LATEST"] == "true":
+                  latest = root / "latest.xml"
+                  get(feed_url, latest, 1048576)
+                  require(latest.read_bytes() == data, "Latest feed differs from the selected release")
               trailer = re.search(rb"<!-- sparkle-signatures:\s+edSignature: (\S+)\s+length: (\d+)\s+-->\s*\Z", data)
               require(trailer and trailer.start() == int(trailer[2]), "Unexpected feed signature block")
               verify(feed, trailer.start(), trailer[1].decode())
@@ -72,6 +144,18 @@ jobs:
               item = channel.find("item")
               version = item.findtext(sparkle + "version")
               require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Unexpected release version")
+              if os.environ["MAC_ZIP"] == "1":
+                  require(tag == "v" + version, "Feed points to a different version than the uploaded Mac ZIP")
+              else:
+                  # A Windows-only release must carry the previous signed feed unchanged.
+                  def parts(v):
+                      return tuple(map(int, v.split(".")))
+
+                  require(parts(version) < parts(tag[1:].split("-")[0]), "Mac ZIP is missing from this release")
+                  previous = root / "previous.xml"
+                  get(base + f"download/v{version}/rimoxide-macos.xml", previous, 1048576)
+                  require(previous.read_bytes() == data, "Expected the unchanged feed from the earlier Mac release")
+                  print(f"Windows-only release {tag}. Testing the carried Mac version {version}.", flush=True)
               entry = item.find("enclosure")
               url = base + f"download/v{version}/RimOxide-macOS-Universal-{version}.zip"
               require(entry.get("url") == url, "Unexpected download URL")
