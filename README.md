@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/media/wordmark.png" alt="RimOxide" width="480"></h1>
 
-RimOxide is a free, fast mod manager for RimWorld on Windows, made by the community. It is not official.
+RimOxide is a free, fast mod manager for RimWorld on Windows and macOS, made by the community. It is not official.
 It finds your mods, sorts them, keeps named lists, checks them for problems, downloads and updates
 Workshop mods, keeps checkpoints of your setup, and starts the game.
 You can bring your mod lists, rules and colours over from the mod manager you used before.
@@ -12,7 +12,9 @@ You can bring your mod lists, rules and colours over from the mod manager you us
 
 This is a beta. Back up your saves and mod lists before you use it.
 
-It is an early beta: it is code-signed, but it has been tried on two PCs only.
+The Windows build is code-signed and has been tried on two PCs only.
+The [Mac version](#macos) is an early beta. It has been tested in an Intel Mac virtual machine.
+The same download includes Apple silicon support, which still needs testing on hardware.
 
 To get it, see [Download](#download) below.
 
@@ -68,8 +70,29 @@ More pictures: [the sort proposal](docs/media/sort-review.png), [the Problems pa
 
 Get it from the [Releases page](https://github.com/dcave14/RimOxide-releases/releases), the newest entry at the top.
 
+### macOS
+
+[Download RimOxide 0.9.3 for Mac](https://github.com/dcave14/RimOxide-releases/releases/download/v0.9.3/RimOxide-macOS-Universal-0.9.3.zip)
+for macOS 12 Monterey or later. The Universal ZIP includes Intel and Apple silicon builds.
+The XML file is for the updater. You only need the ZIP.
+
+1. Download the ZIP from this repository. To check it, open Terminal and run
+   `shasum -a 256 ~/Downloads/RimOxide-macOS-Universal-0.9.3.zip`.
+   Compare the result with the SHA-256 shown beside the ZIP on GitHub. Stop if they differ.
+2. Double-click the ZIP, drag **RimOxide** into **Applications**, then open it from there.
+3. This beta has no Apple Developer ID signature or Apple notarization. If macOS says it
+   cannot verify the developer, dismiss the alert. Only if you trust this download, go to
+   **System Settings > Privacy & Security**, scroll to **Security**, and click **Open Anyway**
+   beside RimOxide. On Monterey, use **System Preferences > Security & Privacy > General**.
+4. Confirm **Open** and authenticate if prompted. If the button is missing, try opening
+   RimOxide again, then return to settings. A managed Mac may restrict this option.
+
+Leave Gatekeeper enabled. If macOS reports malware or a damaged app, stop and report it.
+See [Apple's guidance on opening apps](https://support.apple.com/en-us/102445).
+
+### Windows
+
 Pick the file whose name starts with RimOxide- and ends with -windows-x64.zip.
-For this beta that is RimOxide-0.9.0-beta.4-windows-x64.zip.
 Unzip it into any folder you like and run rimoxide.exe. Nothing is installed.
 
 ## Windows may warn you the first time
@@ -84,28 +107,33 @@ This beta is code-signed, but RimOxide is new, so Windows may not recognise it y
   If it blocks RimOxide there is no "Run anyway" button and no exception for one app; please tell us.
   You can see whether it is on in **Settings > Windows Security > App & browser control**.
 
-## Check your download
+## Check your Windows download
 
 Only download RimOxide from the Releases page. Before you run it, you can check that your zip is exactly
 the one that was published:
 
 1. Open PowerShell in the folder that holds the zip. In File Explorer, type `powershell` in the address bar
    and press Enter.
-2. Run `Get-FileHash .\RimOxide-0.9.0-beta.4-windows-x64.zip`, with the name of the zip you downloaded.
+2. Run `Get-FileHash .\RimOxide-0.9.3-windows-x64.zip`, with the name of the zip you downloaded.
 3. Compare the long code under **Hash** with the zip's line in SHA256SUMS.txt on the release page, or with
    the "sha256:" value GitHub shows beside the file. Upper and lower case do not matter, but every other
    character must be the same. If they differ, delete the zip and tell us.
 
 ## What it needs
 
-- Windows 10 or 11, 64-bit.
+- Windows 10 or 11, 64-bit, or macOS 12 or later with Metal support.
 - RimWorld, from Steam or not.
-- The Workshop tab needs Microsoft Edge WebView2. It is already on Windows 11 and on most Windows 10 PCs.
+- On Mac, the Workshop tab uses the built-in WebKit browser.
+- On Windows, the Workshop tab needs Microsoft Edge WebView2. Most Windows PCs already have it.
   If it is missing, install the WebView2 Runtime from Microsoft's website.
 
 ## Your data
 
-RimOxide keeps its settings, profiles, checkpoints, logs, the copies of saves it makes
+On Mac, the data folder is `~/.local/share/rimoxide` or `$XDG_DATA_HOME/rimoxide` if you set that variable.
+In Finder, choose **Go > Go to Folder** and paste the path. Use this folder wherever the Windows
+instructions below refer to `%LOCALAPPDATA%\RimOxide`.
+
+On Windows, RimOxide keeps its settings, profiles, checkpoints, logs, the copies of saves it makes
 before a launch, the Workshop sign-in and a cache it can always rebuild (among other things
 the pictures of mod descriptions) in this folder, wherever rimoxide.exe is:
 
@@ -132,7 +160,8 @@ a small file named .rimoxide-owned.json. Settings, Protection lists the copies i
 
 ### Removing RimOxide
 
-To remove the program, delete the folder that holds rimoxide.exe.
+On Mac, quit RimOxide and move the app to the Trash. This leaves the data folder in place.
+On Windows, delete the folder that holds rimoxide.exe.
 
 Before you remove your data, keep what you want from it. A profile's own saves are in its
 folder: in Settings, Game & folders, press "Open folder" beside the profile and copy that
@@ -148,11 +177,30 @@ want them. A RimOxideData folder, if there is one, also stays.
 
 ## Updating
 
-RimOxide tells you when a newer version is out, and **View update** opens Settings, About. You can turn version checks off in Settings, About, "Check for new versions".
+### Mac updates
 
-To update by hand, close RimOxide, download the new zip from the Releases page, check its hash if you wish, and unzip it into a new empty folder or replace rimoxide.exe and its licence files together. Your profiles, checkpoints and settings stay in `%LOCALAPPDATA%\RimOxide`. Do not go back to an older version after opening a newer one.
+RimOxide checks GitHub for updates every two hours while running. It verifies the update
+signature and asks before installing. Save your changes before restarting. Use **Settings > About**
+to check now or turn automatic checks off.
 
-If an in-app update is ever interrupted and rimoxide.exe is missing from its folder, open that folder's `.rimoxide-update` subfolder and run `Recover RimOxide.exe` to check or restore the previous copy when it is safe to do so. If that recovery file is missing or asks for a manual repair, leave the folder as it is, download the newest compatible zip from the Releases page, check its hash, and unzip it into a new empty folder. Never delete `%LOCALAPPDATA%\RimOxide` or your profiles to fix a program update.
+If you have an earlier test build, quit it and install the Universal ZIP once using the
+[Mac instructions](#macos). To update manually, replace the app in Applications. Keep your data folder.
+
+### Windows updates
+
+RimOxide tells you when a newer version is out, and **View update** opens Settings, About. You can turn
+version checks off in Settings, About, "Check for new versions".
+
+To update by hand, close RimOxide, download the new zip from the Releases page, check its hash if you wish,
+and unzip it into a new empty folder or replace rimoxide.exe and its licence files together. Your profiles,
+checkpoints and settings stay in `%LOCALAPPDATA%\RimOxide`. Do not go back to an older version after opening a
+newer one.
+
+If an in-app update is ever interrupted and rimoxide.exe is missing from its folder, open that folder's
+`.rimoxide-update` subfolder and run `Recover RimOxide.exe` to check or restore the previous copy when it is
+safe to do so. If that recovery file is missing or asks for a manual repair, leave the folder as it is,
+download the newest compatible zip from the Releases page, check its hash, and unzip it into a new empty
+folder. Never delete `%LOCALAPPDATA%\RimOxide` or your profiles to fix a program update.
 
 ## Privacy
 
@@ -178,7 +226,7 @@ RimOxide has no accounts, no telemetry and no crash upload. It contacts only the
   you open the mod's Workshop page. The request carries the picture's address and an
   ordinary-browser identification, nothing else: no cookie, nothing that names you. Loaded
   pictures are kept in the cache folder inside RimOxide's data folder.
-- The Workshop tab uses Microsoft Edge WebView2, which includes Microsoft Defender
+- On Windows, the Workshop tab uses Microsoft Edge WebView2, which includes Microsoft Defender
   SmartScreen and sends information to Microsoft as described in Microsoft's Privacy
   Statement (https://aka.ms/privacy).
 
@@ -201,14 +249,14 @@ session.log is always there: a few lines per session (start, the game found or n
 finished downloads, saves, launches and exit), with counts but never your mod list.
 The other logs appear only when something went wrong: panic-*.log after a crash, stalls.log after
 a slow moment, downloads.log after a failed download.
-These files can show your Windows user name and your mod names: look them over before you post them.
+Check the files before posting them. They can include your username and mod names.
 Never share the workshop-browser folder: it holds your Steam sign-in.
 
 For a security problem, read [SECURITY.md](SECURITY.md) first and do not post the details in public.
 
 ## Steam
 
-Workshop actions (subscribe, unsubscribe and download) go through the Steam program on your PC and the
+Workshop actions (subscribe, unsubscribe and download) go through the Steam program on your computer and the
 Steam library that came with your game. Valve has not approved or reviewed RimOxide.
 Every Steam action starts with your click.
 
@@ -219,7 +267,7 @@ You may not change it, take it apart or reuse parts of it.
 The full terms are in [LICENSE.txt](LICENSE.txt), here and inside the zip.
 RimOxide's source code is not published.
 The parts made by others keep their own licences: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) here
-and THIRD-PARTY-LICENSES.txt inside the zip.
+and THIRD-PARTY-LICENSES.txt in the Windows ZIP. On Mac, see the notices and Sparkle licence in the app's `Contents/Resources` folder.
 
 Sharing is allowed. A link to this page is kinder than a re-upload, because people then get the newest version.
 
