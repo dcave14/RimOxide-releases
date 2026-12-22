@@ -14,6 +14,9 @@ permissions: {}
 
 jobs:
   release-files:
+    # Only this metadata lookup can read the public release repository.
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 70
     outputs:
@@ -24,6 +27,7 @@ jobs:
         id: assets
         shell: python3 {0}
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           import json
@@ -40,10 +44,10 @@ jobs:
           if requested and not version_tag.fullmatch(requested):
               raise SystemExit("Expected a RimOxide version tag")
           endpoint = "tags/" + requested if requested else "latest"
-          api = "https://api.github.com/repos/dcave14/RimOxide-releases/releases/"
+          api = "repos/dcave14/RimOxide-releases/releases/"
           deadline = time.monotonic() + (3600 if os.environ["GITHUB_EVENT_NAME"] == "release" else 0)
           while True:
-              response = subprocess.run(["curl", "-fsS", "--max-time", "30", api + endpoint], stdout=subprocess.PIPE)
+              response = subprocess.run(["gh", "api", api + endpoint], stdout=subprocess.PIPE, timeout=45)
               if response.returncode == 0:
                   release = json.loads(response.stdout)
                   tag = release["tag_name"]
@@ -53,6 +57,8 @@ jobs:
                   if any(a["name"] == "rimoxide-macos.xml" and a["state"] == "uploaded" for a in assets):
                       break
               if time.monotonic() >= deadline:
+                  if response.returncode:
+                      raise SystemExit("GitHub could not provide release metadata")
                   raise SystemExit("No published Mac feed found. Upload the ZIP and feed, then rerun this workflow for the release tag.")
               print("Waiting for the Mac upload", flush=True)
               time.sleep(120)
