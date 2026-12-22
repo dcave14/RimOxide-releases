@@ -1,0 +1,104 @@
+name: Test the Mac release on Apple silicon
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - name: Confirm native Apple silicon
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          uname -m
+          test "$(uname -m)" = arm64
+          test "$(sysctl -n hw.optional.arm64)" = 1
+      - name: Verify the public download and run headless arm64 checks
+        shell: python3 {0}
+        run: |
+          import hashlib
+          import pathlib
+          import plistlib
+          import re
+          import subprocess
+          import tempfile
+          import xml.etree.ElementTree as ET
+
+          base = "https://github.com/dcave14/RimOxide-releases/releases/"
+          feed_url = base + "latest/download/rimoxide-macos.xml"
+          public_key = "k7VXxClprmqPHblzKvxowOV3vycZaDpVKfcqjYdJdUs="
+          bundle_id = "com.dcave14.RimOxide"
+          sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def get(url, path, limit):
+              subprocess.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                              "--max-time", "120", "--max-filesize", str(limit),
+                              "--retry", "2", "-o", path, url], check=True)
+
+          def verify(path, length, signature):
+              subprocess.run(["node", "-e", """
+                  const crypto = require('node:crypto');
+                  const [file, size, sig, key] = process.argv.slice(1);
+                  const publicKey = crypto.createPublicKey({
+                    format: 'jwk', key: {kty:'OKP', crv:'Ed25519', x:Buffer.from(key,'base64').toString('base64url')}
+                  });
+                  const data = require('node:fs').readFileSync(file).subarray(0, Number(size));
+                  if (!crypto.verify(null, data, publicKey, Buffer.from(sig, 'base64'))) process.exit(1);
+              """, path, str(length), signature, public_key], check=True)
+
+          with tempfile.TemporaryDirectory() as folder:
+              root = pathlib.Path(folder)
+              feed, archive = root / "feed.xml", root / "RimOxide.zip"
+              get(feed_url, feed, 1048576)
+              data = feed.read_bytes()
+              trailer = re.search(rb"<!-- sparkle-signatures:\s+edSignature: (\S+)\s+length: (\d+)\s+-->\s*\Z", data)
+              require(trailer and trailer.start() == int(trailer[2]), "Unexpected feed signature block")
+              verify(feed, trailer.start(), trailer[1].decode())
+              channel = ET.fromstring(data[:trailer.start()]).find("channel")
+              require(channel.findtext(sparkle + "bundleIdentifier") == bundle_id, "Wrong update channel")
+              item = channel.find("item")
+              version = item.findtext(sparkle + "version")
+              require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Unexpected release version")
+              entry = item.find("enclosure")
+              url = base + f"download/v{version}/RimOxide-macOS-Universal-{version}.zip"
+              require(entry.get("url") == url, "Unexpected download URL")
+              get(url, archive, 268435456)
+              size = archive.stat().st_size
+              require(size == int(entry.get("length")), "Wrong ZIP size")
+              verify(archive, size, entry.get(sparkle + "edSignature"))
+              print("Verified signed feed and ZIP", version, hashlib.sha256(archive.read_bytes()).hexdigest(), flush=True)
+
+              subprocess.run(["ditto", "-x", "-k", archive, root], check=True)
+              app = root / "RimOxide.app"
+              subprocess.run(["codesign", "--verify", "--deep", "--strict", "--all-architectures", app], check=True)
+              info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+              require(info["CFBundleIdentifier"] == bundle_id and info["CFBundleVersion"] == version,
+                      "Unexpected app identity")
+              require(info["SUFeedURL"] == feed_url and info["SUPublicEDKey"] == public_key
+                      and info["SURequireSignedFeed"] and info["SUVerifyUpdateBeforeExtraction"],
+                      "Unexpected updater settings")
+              main = app / "Contents/MacOS/rimoxide"
+              helper = main.parent / "rimoxide-steam-agent"
+              for binary in (main, helper):
+                  subprocess.run(["lipo", binary, "-verify_arch", "x86_64", "arm64"], check=True)
+              arm = ["/usr/bin/arch", "-arm64"]
+              renderer = subprocess.check_output(arm + [main, "--print-renderer"], timeout=30)
+              require(renderer.strip() == b"wgpu", "Unexpected renderer")
+              subprocess.run(arm + [main, "--verify-mac-updater"], check=True, timeout=30)
+              # Empty input must be rejected before opening Steam or reading any game data.
+              probe = subprocess.run(arm + [helper, "--steam-agent"], input=b"", capture_output=True, timeout=30)
+              require(probe.returncode == 1 and b"Error" in probe.stdout, "Unexpected Steam helper response")
+              print(f"RimOxide {version} passed native arm64 startup, updater and helper checks.")
