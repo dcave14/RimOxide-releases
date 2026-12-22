@@ -13,8 +13,10 @@ You can bring your mod lists, rules and colours over from the mod manager you us
 This is a beta. Back up your saves and mod lists before you use it.
 
 The Windows build is code-signed and has been tried on two PCs only.
-The [Mac version](#macos) is an early beta. It has been tested in an Intel Mac virtual machine.
-The same download includes Apple silicon support, which still needs testing on hardware.
+The [Mac version](#macos) is an early beta. We tested mod management and game launch in an Intel Mac virtual machine.
+Our [Apple silicon checks](https://github.com/dcave14/RimOxide-releases/actions/workflows/apple-silicon.yml)
+verify the signed download, launch the app in the background, and check the updater settings and Steam helper.
+They don't test the graphical interface, a live Steam session or a RimWorld launch.
 
 To get it, see [Download](#download) below.
 
@@ -72,12 +74,23 @@ Get it from the [Releases page](https://github.com/dcave14/RimOxide-releases/rel
 
 ### macOS
 
-[Download RimOxide 0.9.3 for Mac](https://github.com/dcave14/RimOxide-releases/releases/download/v0.9.3/RimOxide-macOS-Universal-0.9.3.zip)
-for macOS 12 Monterey or later. The Universal ZIP includes Intel and Apple silicon builds.
-The XML file is for the updater. You only need the ZIP.
+For macOS 12 Monterey or later, download the newest ZIP whose name starts with
+`RimOxide-macOS-Universal-` from [Releases](https://github.com/dcave14/RimOxide-releases/releases).
+It includes Intel and Apple silicon builds. The XML file is for the updater.
 
-1. Download the ZIP from this repository. To check it, open Terminal and run
-   `shasum -a 256 ~/Downloads/RimOxide-macOS-Universal-0.9.3.zip`.
+#### Do I need Rosetta?
+
+RimOxide runs natively on Apple silicon. If you use the Steam client for Workshop downloads,
+you can skip SteamCMD.
+
+**The optional SteamCMD installer requires [Rosetta](https://support.apple.com/en-us/102527) on Apple silicon.**
+Valve supplies an Intel-only installer. If macOS prompts you to install Rosetta when setting up SteamCMD,
+choose **Install** and follow the prompts.
+
+#### Install and open RimOxide
+
+1. To check the download, open Terminal and type `shasum -a 256` followed by a space.
+   Drag the ZIP from Finder into Terminal and press Return.
    Compare the result with the SHA-256 shown beside the ZIP on GitHub. Stop if they differ.
 2. Double-click the ZIP, drag **RimOxide** into **Applications**, then open it from there.
 3. This beta has no Apple Developer ID signature or Apple notarization. If macOS says it
