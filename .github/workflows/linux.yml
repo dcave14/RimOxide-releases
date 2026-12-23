@@ -1,0 +1,111 @@
+name: Test the Linux release
+
+# Downloads the published AppImage anonymously and checks it. No source code, secrets or signing keys.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (leave blank for the latest release)
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  appimage:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - name: Install the documented packages and a private display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 xvfb xauth x11-apps x11-utils mesa-vulkan-drivers libegl1 libxkbcommon-x11-0 openssl
+          python3 -c 'import gi; gi.require_version("WebKit2", "4.1"); from gi.repository import WebKit2 as W; print("WebKitGTK", W.get_major_version(), W.get_minor_version())'
+      - name: Verify the public download
+        shell: python3 {0}
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          base = "https://github.com/dcave14/RimOxide-releases/releases/"
+          public_key = ("-----BEGIN PUBLIC KEY-----\n"
+                        "MCowBQYDK2VwAyEA3BJw/nz5Yoah20i5QVWUOJUoPuTQQqP5tClxG93c8UM=\n"
+                        "-----END PUBLIC KEY-----\n")
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+          tag = os.environ["RELEASE_TAG"]
+          if not tag:
+              final = subprocess.check_output(["curl", "-fsSLI", "--proto", "=https", "--proto-redir", "=https",
+                                               "-o", "/dev/null", "-w", "%{url_effective}", base + "latest"], text=True)
+              tag = final.rsplit("/", 1)[1]
+          require(re.fullmatch(r"v\d+\.\d+\.\d+", tag), "Expected a stable RimOxide version tag")
+          version = tag[1:]
+          name = f"RimOxide-{version}-linux-x86_64.AppImage"
+
+          def get(url, path, limit):
+              subprocess.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "120",
+                              "--max-filesize", str(limit), "--retry", "2", "-o", path, url], check=True)
+
+          get(f"{base}download/{tag}/{name}", name, 536870912)
+          get(f"{base}download/{tag}/{name}.json", name + ".json", 4096)
+          image = pathlib.Path(name)
+          feed = json.loads(pathlib.Path(name + ".json").read_text())
+          digest = hashlib.sha256(image.read_bytes()).hexdigest()
+          require(feed["version"] == version, "Wrong version in the signed metadata")
+          require((feed["size"], feed["sha256"]) == (image.stat().st_size, digest), "Download differs from its metadata")
+          pathlib.Path("public.pem").write_text(public_key)
+          pathlib.Path("message").write_bytes(f"{name}\n{feed['size']}\n{digest}\n".encode("ascii"))
+          pathlib.Path("signature").write_bytes(bytes.fromhex(feed["signature"]))
+          subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-rawin", "-inkey", "public.pem",
+                          "-in", "message", "-sigfile", "signature"], check=True)
+          image.chmod(0o755)
+          print("Verified", name, digest, flush=True)
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              print(f"IMAGE={image.resolve()}\nVERSION={version}", file=out)
+      - name: Check the version, native helper and package contents
+        run: |
+          set -euo pipefail
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          test "$("$IMAGE" --version)" = "RimOxide $VERSION"
+          # A malformed request must be rejected before opening Steam or reading any game data.
+          code=0; echo '{}' | "$IMAGE" --steam-agent > reply.json || code=$?
+          test "$code" = 1
+          python3 -c 'import json; assert "version" in json.load(open("reply.json"))["Error"]["reason"]'
+          env -u APPIMAGE_EXTRACT_AND_RUN "$IMAGE" --appimage-extract > /dev/null
+          file squashfs-root/usr/bin/rimoxide | tee /dev/stderr | grep -q ', stripped'
+          test -s squashfs-root/usr/share/doc/rimoxide/LICENSE.txt
+          test -s squashfs-root/usr/share/doc/rimoxide/THIRD-PARTY-LICENSES.txt
+      - name: Update an older copy over the network
+        run: |
+          set -euo pipefail
+          # The shipped updater replaces a disposable stand-in with the real public release.
+          mkdir "$RUNNER_TEMP/update"; old="$RUNNER_TEMP/update/RimOxide.AppImage"
+          printf '\x7fELF\x02\x01\x01\x00AI\x02old release fixture' > "$old"; chmod 755 "$old"
+          id=$(stat -c '%d:%i:%s:%Y' "$old")
+          RIMOXIDE_IMAGE_ID="$id" /usr/bin/python3 -I -B squashfs-root/usr/lib/update.py "$old" "$VERSION" --from-version 0.0.1
+          cmp "$old" "$IMAGE"
+          test "$(APPIMAGE_EXTRACT_AND_RUN=1 "$old" --version)" = "RimOxide $VERSION"
+      - name: Open the window on a private display
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/home" RIMOXIDE_NO_UPDATE=1 APPIMAGE_EXTRACT_AND_RUN=1; mkdir -p "$HOME"
+          xvfb-run -a -s '-screen 0 1920x1080x24' bash -c '
+            "$IMAGE" > app.log 2>&1 & sleep 25
+            pgrep -x rimoxide > /dev/null || { cat app.log; exit 1; }
+            xwininfo -root -tree | grep -i rimoxide
+            pkill -TERM -x rimoxide'
+          cat "$HOME/.local/share/rimoxide/logs/session.log"
+          test -z "$(find "$HOME/.local/share/rimoxide/logs" -name 'panic-*')"

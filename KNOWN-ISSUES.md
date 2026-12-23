@@ -13,8 +13,8 @@ please report it: see "Report a problem" in the [README](README.md#report-a-prob
   test downloads did not go through SmartScreen's first-run warning.
 - A GOG copy of the game is found from the registry, which has been tested against stand-ins only,
   not against a real GOG install.
-- There is no installer. The download is a zip: unzip it and run rimoxide.exe.
-- Windows only. Tested with RimWorld 1.7.
+- There is no installer. The Windows download is a zip: unzip it and run rimoxide.exe.
+- Tested with RimWorld 1.7.
 - A Steam copy of the game is found by itself. Any other copy is found once it has been started at
   least once on this PC: RimOxide reads the folder from the first lines of the game's own log. A copy
   that has never been started, or was only started by another Windows user, is not found: choose its
@@ -33,6 +33,20 @@ please report it: see "Report a problem" in the [README](README.md#report-a-prob
   settings and saves of every profile that keeps its own folder there. Copies of mods that RimOxide
   placed in the game's Mods folder stay where they are. Read "Your data" in the
   [README](README.md#your-data) first.
+
+## Linux
+
+- The Linux beta has been tried on one Ubuntu 24.04 PC, a virtual machine without a real graphics card. Starting and the
+  first window were also checked on clean Ubuntu, Debian and Fedora systems.
+- RimWorld 1.7 started with 120 mods. Playing, saving and loading a new colony was tried with 29 mods, for a few minutes only.
+- Not tested: Steam Deck gaming mode, Flatpak or Snap Steam, RimWorld through Proton, ARM PCs and RimWorld before 1.7.
+- The Workshop tab needs packages that some systems don't have, and Ubuntu 23.10 or later needs a helper. See
+  [the Workshop tab](README.md#the-workshop-tab) in the README.
+- The Workshop opens in a separate window on Wayland.
+- Some texts still say "Windows", such as the theme choice "Match Windows". That choice has not been tested on Linux.
+- Checkpoints need an ordinary Linux drive. ext4, XFS and Btrfs were tested. RimOxide refuses drives it cannot check.
+- Updates replace the AppImage and open on the next start. There is no automatic step back to the older version: to go back,
+  download it from the Releases page. Read "Going back to an older beta" below first.
 
 ## Speed
 

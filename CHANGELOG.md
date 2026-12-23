@@ -18,6 +18,8 @@ The newest version is at the top.
   which mods to deactivate. Shared mods stay active.
 - The **Import** and **Restored profiles** submenus now sit flush against the
   profile menu.
+- **Linux beta.** RimOxide 0.9.3 is now available as an AppImage for 64-bit Linux PCs. See the
+  [Linux instructions](README.md#linux) and [known issues](KNOWN-ISSUES.md#linux).
 
 ## 0.9.2
 
