@@ -131,7 +131,7 @@ If it says it cannot mount the AppImage, install your distribution's `fuse3` pac
 Mod names in Chinese, Japanese or Korean need a font for those languages. If you see boxes instead, install `fonts-noto-cjk`
 (Ubuntu and Debian) or `google-noto-sans-cjk-fonts` (Fedora).
 
-#### Starting RimWorld without Steam
+#### Starting the game without Steam
 
 Steam brings the libraries RimWorld needs. If you start the game without Steam on Ubuntu or Debian, install one of them yourself.
 Without it, RimWorld 1.7 closed as soon as the mouse entered its window:
@@ -369,7 +369,8 @@ You may not change it, take it apart or reuse parts of it.
 The full terms are in [LICENSE.txt](LICENSE.txt), here and inside the zip.
 RimOxide's source code is not published.
 The parts made by others keep their own licences: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) here
-and THIRD-PARTY-LICENSES.txt in the Windows ZIP. On Mac, see the notices and Sparkle licence in the app's `Contents/Resources` folder. On Linux, extract them with
+and THIRD-PARTY-LICENSES.txt in the Windows ZIP. On Mac, see the notices and Sparkle licence in the app's
+`Contents/Resources` folder. On Linux, extract them with
 `--appimage-extract 'usr/share/doc/*'`.
 
 Sharing is allowed. A link to this page is kinder than a re-upload, because people then get the newest version.

@@ -23,8 +23,14 @@ jobs:
       - name: Install the documented packages and a private display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 xvfb xauth x11-apps x11-utils mesa-vulkan-drivers libegl1 libxkbcommon-x11-0 openssl
-          python3 -c 'import gi; gi.require_version("WebKit2", "4.1"); from gi.repository import WebKit2 as W; print("WebKitGTK", W.get_major_version(), W.get_minor_version())'
+          sudo apt-get install -y -qq python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+          sudo apt-get install -y -qq xvfb xauth x11-apps x11-utils mesa-vulkan-drivers libegl1 libxkbcommon-x11-0 openssl
+          python3 - <<'PY'
+          import gi
+          gi.require_version("WebKit2", "4.1")
+          from gi.repository import WebKit2 as W
+          print("WebKitGTK", W.get_major_version(), W.get_minor_version())
+          PY
       - name: Verify the public download
         shell: python3 {0}
         env:

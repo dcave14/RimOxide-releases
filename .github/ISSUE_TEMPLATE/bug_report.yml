@@ -18,7 +18,9 @@ body:
     id: windows
     attributes:
       label: Windows, macOS or Linux version
-      description: On Windows press Win+R, type winver and press Enter. On Mac choose About This Mac. On Linux give the distribution, its version, and Wayland or X11.
+      description: >-
+        On Windows press Win+R, type winver and press Enter. On Mac choose About This Mac.
+        On Linux give the distribution, its version, and Wayland or X11.
     validations:
       required: true
   - type: dropdown
@@ -79,5 +81,5 @@ body:
     attributes:
       label: Before you send
       options:
-        - label: I looked through the files I attached. They can show my user name and my mod names.
+        - label: I looked through the files I attached. They can show my Windows user name and my mod names.
           required: true
