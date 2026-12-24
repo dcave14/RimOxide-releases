@@ -25,13 +25,13 @@ jobs:
         run: |
           import hashlib, json, os, pathlib, subprocess, zipfile
           archive = pathlib.Path("testing/windows-x64.zip")
-          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "43b83e28fd2fcf6716da2281551239fbd2c93f3c0c13ca2a4d3a69cca2f3654a"
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "9efbb06abdd8ef69658e56edf16c1ee5efac50ed5ae25e93647ef2e7259564c6"
           root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "check"
           with zipfile.ZipFile(archive) as z:
               assert z.testzip() is None
               z.extractall(root)
           exe = root / "RimOxide-0.9.3" / "rimoxide.exe"
-          assert hashlib.sha256(exe.read_bytes()).hexdigest() == "015f04d612006e7a5dfef1311f76c929cae988a75aa01e272b70d903ad9f18d8"
+          assert hashlib.sha256(exe.read_bytes()).hexdigest() == "00a00ad8e269a4effc71e4a294567a68e94742405c0eb34ae7238533840e3817"
           result = subprocess.run([exe, "--steam-agent"], input=b"{}\n", capture_output=True, timeout=30)
           assert result.returncode == 1 and "version" in json.loads(result.stdout)["Error"]["reason"].lower()
           print("Verified package and rejected invalid helper input without Steam.")
@@ -82,10 +82,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '5918caac4076e511e2307500c53cc536e029c40831d8941d27e2cd9e53e0506b  testing/linux-x64.zip' | sha256sum -c -
+          echo 'b04b07395be2054ef28c5027f8151944417158e9dcef5267367f4af14db6c718  testing/linux-x64.zip' | sha256sum -c -
           unzip -q testing/linux-x64.zip -d "$RUNNER_TEMP/candidate"
           cd "$RUNNER_TEMP/candidate"
-          echo '7403b46a7380834c9467bf625303fedad6575544666e4e586aa4e867fbcd50c2  rimoxide' | sha256sum -c -
+          echo 'a06f3043c4b57b694add280047156d7ca78b6fa389c127b29291b7c76226695e  rimoxide' | sha256sum -c -
           file rimoxide | grep -F ', stripped'
           chmod 755 rimoxide
           export HOME="$RUNNER_TEMP/ui-home" RIMOXIDE_NO_UPDATE=1
