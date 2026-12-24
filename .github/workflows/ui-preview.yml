@@ -1,0 +1,142 @@
+name: Test the UI preview on Windows and Linux
+on:
+  push:
+    branches: [qa/ui-polish-20261224]
+    paths:
+      - .github/workflows/ui-preview.yml
+      - testing/windows-x64.zip
+      - testing/linux-x64.zip
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: testing
+      - name: Check package, version and Steam helper protocol
+        shell: python {0}
+        run: |
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          archive = pathlib.Path("testing/windows-x64.zip")
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "43b83e28fd2fcf6716da2281551239fbd2c93f3c0c13ca2a4d3a69cca2f3654a"
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "check"
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              z.extractall(root)
+          exe = root / "RimOxide-0.9.3" / "rimoxide.exe"
+          assert hashlib.sha256(exe.read_bytes()).hexdigest() == "015f04d612006e7a5dfef1311f76c929cae988a75aa01e272b70d903ad9f18d8"
+          result = subprocess.run([exe, "--steam-agent"], input=b"{}\n", capture_output=True, timeout=30)
+          assert result.returncode == 1 and "version" in json.loads(result.stdout)["Error"]["reason"].lower()
+          print("Verified package and rejected invalid helper input without Steam.")
+      - name: Open and close the application window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = Join-Path $env:RUNNER_TEMP "check/RimOxide-0.9.3/rimoxide.exe"
+          if ((Get-Item $exe).VersionInfo.ProductVersion -notlike "0.9.3*") { throw "Wrong product version" }
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "ui-data"
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
+          $app = Start-Process -FilePath $exe -PassThru
+          try {
+            $until = (Get-Date).AddSeconds(75)
+            do {
+              Start-Sleep -Milliseconds 500
+              $app.Refresh()
+              if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
+            } until ($app.MainWindowHandle -ne 0 -or (Get-Date) -gt $until)
+            Start-Sleep -Seconds 5
+            $app.Refresh()
+            if ($app.HasExited -or !$app.Responding -or $app.MainWindowTitle -notlike "*RimOxide*") { throw "No responsive RimOxide window" }
+            Write-Output "RimOxide window is responsive."
+            if (!$app.CloseMainWindow() -or !$app.WaitForExit(20000) -or $app.ExitCode -ne 0) { throw "Window did not close cleanly" }
+            if (Get-ChildItem $env:LOCALAPPDATA -Filter "panic-*" -File -Recurse) { throw "Unexpected panic report" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+
+  linux:
+    name: Linux x64 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: testing
+      - name: Prepare a private graphical session
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth x11-apps xdotool mesa-vulkan-drivers libegl1 libxkbcommon-x11-0
+      - name: Verify the compiled app and test the command palette
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5918caac4076e511e2307500c53cc536e029c40831d8941d27e2cd9e53e0506b  testing/linux-x64.zip' | sha256sum -c -
+          unzip -q testing/linux-x64.zip -d "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          echo '7403b46a7380834c9467bf625303fedad6575544666e4e586aa4e867fbcd50c2  rimoxide' | sha256sum -c -
+          file rimoxide | grep -F ', stripped'
+          chmod 755 rimoxide
+          export HOME="$RUNNER_TEMP/ui-home" RIMOXIDE_NO_UPDATE=1
+          mkdir -p "$HOME"
+          xvfb-run -a -s '-screen 0 1600x900x24' python3 - <<'PY'
+          import json, os, pathlib, struct, subprocess, time
+          def run(*args):
+              return subprocess.check_output(args, timeout=15)
+          probe = subprocess.run(["./rimoxide", "--steam-agent"], input=b"{}\n", capture_output=True, timeout=30)
+          assert probe.returncode == 1 and "version" in json.loads(probe.stdout)["Error"]["reason"].lower()
+          p = subprocess.Popen(["./rimoxide"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          try:
+              for _ in range(120):
+                  assert p.poll() is None, "Window process exited early"
+                  windows = subprocess.run(["xdotool","search","--onlyvisible","--pid",str(p.pid),"--name","RimOxide"], capture_output=True, timeout=5)
+                  if windows.returncode == 0 and windows.stdout.strip():
+                      break
+                  time.sleep(0.5)
+              else:
+                  raise RuntimeError("Missing window")
+              window = windows.stdout.splitlines()[0].decode()
+              run("xdotool", "windowfocus", "--sync", window)
+              def frame():
+                  data = run("xwd", "-silent", "-id", window)
+                  fields = struct.unpack(">25I", data[:100])
+                  assert fields[4] >= 800 and fields[5] >= 450 and fields[11] == 32
+                  pix = data[fields[0] + fields[19] * 12:]
+                  assert len(pix) == fields[5] * fields[12]
+                  return [pix[i:i+3] for i in range(0,len(pix),68)]
+              for _ in range(40):
+                  time.sleep(0.5)
+                  if len(set(frame())) > 16:
+                      break
+              time.sleep(3)
+              base = frame()
+              assert len(set(base)) > 16, "Window is blank"
+              run("xdotool","key","--clearmodifiers","ctrl+k")
+              time.sleep(2)
+              opened = frame()
+              run("xdotool","key","--clearmodifiers","Escape")
+              time.sleep(2)
+              closed = frame()
+              def difference(a,b):
+                  assert len(a) == len(b)
+                  return sum(x != y for x,y in zip(a,b)) / len(a)
+              changed, returned = difference(base,opened), difference(base,closed)
+              print(f"Sampled pixels changed on Ctrl+K: {changed:.1%}, after Escape: {returned:.1%}")
+              assert changed > 0.01 and returned < changed * 0.6
+              assert p.poll() is None and not list(pathlib.Path.home().rglob("panic-*"))
+          finally:
+              if p.poll() is None:
+                  p.terminate()
+                  p.wait(timeout=10)
+          PY
