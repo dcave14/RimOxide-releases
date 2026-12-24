@@ -1,0 +1,112 @@
+name: Test the UI preview on Apple silicon
+on:
+  push:
+    branches: [qa/ui-polish-20261224]
+    paths:
+      - .github/workflows/mac-ui-preview.yml
+      - testing/macos-universal.zip
+
+permissions:
+  contents: read
+
+jobs:
+  apple-silicon:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: testing
+      - name: Verify the Universal archive and run the Apple silicon executable
+        shell: python3 {0}
+        run: |
+          from pathlib import Path
+          import hashlib, json, os, platform, plistlib, subprocess
+          def run(*args):
+              return subprocess.check_output(args, timeout=60).strip()
+          assert platform.machine() == "arm64" and run("sysctl","-n","hw.optional.arm64") == b"1"
+          print("Native", platform.machine(), "on macOS", platform.mac_ver()[0])
+          archive = Path("testing/macos-universal.zip")
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "dff904c75c3858ab3a1bd7e59011ce8bf7110b298824eda40ee75f5de187442d"
+          root = Path(os.environ["RUNNER_TEMP"]) / "candidate"
+          run("ditto", "-x", "-k", archive, root)
+          app = root / "RimOxide QA.app"
+          run("codesign", "--verify", "--deep", "--strict", "--all-architectures", app)
+          info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+          assert info["CFBundleVersion"] == "0.9.3" and info["CFBundleIdentifier"] == "local.rimoxide.qa"
+          exe = app / "Contents/MacOS/rimoxide"
+          assert hashlib.sha256(exe.read_bytes()).hexdigest() == "db07132b1e0e8c51c92b8529cee7e5a549a4ddc3f4838a84565ef5f52323ee91"
+          run("lipo", exe, "-verify_arch", "arm64", "x86_64")
+          assert run("/usr/bin/arch", "-arm64", exe, "--print-renderer") == b"wgpu"
+          helper = exe.parent / "rimoxide-steam-agent"
+          assert hashlib.sha256(helper.read_bytes()).hexdigest() == "0410f32c870462d33d31620653b5dd268f2d50033bc6b5d1fb7b2d7b62b90792"
+          run("lipo", helper, "-verify_arch", "arm64", "x86_64")
+          assert info["SUFeedURL"] == "https://updates.invalid/rimoxide-qa.xml"
+          assert info["SUEnableAutomaticChecks"] is False and info["SUAutomaticallyUpdate"] is False
+          assert info["LSMinimumSystemVersion"] == "12.0" and info["SURequireSignedFeed"]
+          refusal = subprocess.run(["/usr/bin/arch","-arm64",exe,"--verify-mac-updater"],capture_output=True,timeout=30)
+          assert refusal.returncode == 1 and not refusal.stdout and not refusal.stderr, "The production updater must reject this preview identity"
+          print("The native updater rejected the offline QA identity as expected.")
+          probe = subprocess.run(["/usr/bin/arch","-arm64",helper,"--steam-agent"], input=b"{}\n", capture_output=True, timeout=30)
+          assert probe.returncode == 1 and "version" in json.loads(probe.stdout)["Error"]["reason"].lower()
+          print("Universal slices, bundle signature, native renderer and Steam helper passed.")
+      - name: Exercise the window on a Metal-capable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          cat > check.swift <<'SWIFT'
+          import Foundation
+          import AppKit
+          import Metal
+          import CoreGraphics
+          guard let device = MTLCreateSystemDefaultDevice() else {
+              print("::warning::The hosted machine has no Metal device. The native window check was skipped.")
+              exit(0)
+          }
+          print("Metal device", device.name)
+          let process = Process()
+          let base = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+          let home = base.appendingPathComponent("preview-home")
+          try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+          process.executableURL = URL(fileURLWithPath: "/usr/bin/arch")
+          process.arguments = ["-arm64",base.appendingPathComponent("candidate/RimOxide QA.app/Contents/MacOS/rimoxide").path]
+          var env = ProcessInfo.processInfo.environment
+          env["HOME"] = home.path
+          env["CFFIXED_USER_HOME"] = home.path
+          env["RIMOXIDE_NO_UPDATE"] = "1"
+          let data = home.appendingPathComponent("data")
+          let appData = data.appendingPathComponent("rimoxide")
+          try FileManager.default.createDirectory(at: appData, withIntermediateDirectories: true)
+          try "[updates]\nno_version_check = true\n".write(to: appData.appendingPathComponent("settings.toml"), atomically: true, encoding: .utf8)
+          env["XDG_DATA_HOME"] = data.path
+          process.environment = env
+          try process.run()
+          let pid = Int(process.processIdentifier)
+          func visible() -> Bool {
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly,.excludeDesktopElements], kCGNullWindowID) as? [[String:Any]] ?? []
+              return windows.contains { info in
+                  guard info[kCGWindowOwnerPID as String] as? Int == pid,
+                        info[kCGWindowLayer as String] as? Int == 0,
+                        let bounds = info[kCGWindowBounds as String] as? [String:Any],
+                        let width = bounds["Width"] as? NSNumber,
+                        let height = bounds["Height"] as? NSNumber else { return false }
+                  return width.doubleValue >= 700 && height.doubleValue >= 420
+              }
+          }
+          for _ in 0..<100 {
+              if !process.isRunning || visible() {break}
+              Thread.sleep(forTimeInterval: 0.5)
+          }
+          Thread.sleep(forTimeInterval: 4)
+          let shown = process.isRunning && visible()
+          if process.isRunning {process.terminate()}
+          guard shown else { print("::error::The Metal runner did not display a main window."); exit(1) }
+          print("The arm64 application displayed its native window and remained running.")
+          SWIFT
+          xcrun swift check.swift
