@@ -2,6 +2,47 @@
 
 The newest version is at the top.
 
+## 0.9.6
+
+2026-12-25
+
+- **Cancel a stalled launch right away.** You can now cancel while RimOxide is
+  waiting for Steam, backing up saves, or placing copies instead of waiting out
+  the 120-second timeout, and retry immediately afterward.
+- **Much faster copy placement.** Placing Workshop copies for a profile now
+  reads Steam's manifest once per library instead of once per mod, and shows
+  live progress with clearer wording.
+- **No more stuck Update badge or false Unavailable tags.** RimOxide no longer
+  marks unlisted or private Workshop items as permanently removed, heals stale
+  status from earlier versions on upgrade, and keeps the Update badge aligned
+  with what **Update all** will actually update.
+- **Catch inactive collection mods before launch.** When a profile follows a
+  Workshop collection and an installed mod from that collection is turned off,
+  RimOxide now asks before launching so you can activate it, keep it off, or
+  launch anyway.
+- **Back up, restore, reset and apply game settings.** Open **Backups → Game
+  settings** to back up your `Config` files, restore earlier snapshots, reset
+  mod settings cleanly, or apply a modpack's settings from a preset mod, folder,
+  or ZIP without touching `ModsConfig.xml`. You can also seed a new profile
+  folder with modpack settings when turning on own settings.
+- **See every managed copy in Settings.** Settings → Protection now shows
+  placed, pinned, SteamCMD, and kept copies with which profiles use them, lets
+  you reset forgotten choices for mods no longer in a list, and protects copies
+  that are still in use.
+- **Smoother saving after closing RimWorld.** Saving while RimWorld is running
+  clears its warning automatically once the game closes, and choosing **Keep
+  mine** on an outside change lets you save without an extra prompt.
+- **Tools in the left sidebar and cleaner dialogs.** Import, Player.log, Guided
+  Bisect, Launch history, Commands, and Remove leftover folders now live
+  directly in the left sidebar (and collapse gracefully on shorter windows).
+  The **Player.log** window no longer clips the bottom excerpt, the import
+  dialog scrollbar stays steady while scrolling, and open dialogs dim and lock
+  the custom title bar controls behind them.
+- **Linux Workshop setup help.** When the Workshop browser cannot start on
+  Linux, RimOxide now checks for missing WebKitGTK packages or Ubuntu AppArmor
+  restrictions and shows a copyable setup command for Ubuntu, Debian, Fedora,
+  or Arch.
+
 ## 0.9.5
 
 2026-12-25

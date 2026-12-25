@@ -148,20 +148,27 @@ The Workshop tab uses your system's WebKitGTK browser. On Ubuntu and Debian, ins
 sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 ```
 
-On Fedora the packages are `python3-gobject`, `gtk3` and `webkit2gtk4.1`. The rest of RimOxide works without them.
+On Fedora the packages are `python3-gobject`, `gtk3` and `webkit2gtk4.1`.
+On Arch and Arch-based distributions, install `python-gobject`, `gtk3` and `webkit2gtk-4.1`.
+The rest of RimOxide works without them.
+
+If the browser cannot start, the Workshop tab checks your system and says what is missing. Where it knows the right command
+for your distribution, you can copy it from there. RimOxide never runs it for you.
+
 On Wayland the Workshop opens in its own window. Its Steam sign-in is separate from the Steam client's.
 
-**Ubuntu 23.10 and later** block the browser's security sandbox for programs that don't come from Ubuntu. RimOxide
-includes a small helper and an AppArmor profile that allow it for the Workshop browser only. Ubuntu's own setting stays on.
+On **Ubuntu 24.04 and later, and on any system where unprivileged user namespaces are restricted**, AppArmor blocks the
+browser's security sandbox. Arch, Fedora and Debian normally skip this step. RimOxide includes a small helper and an AppArmor
+profile that allow the sandbox for the Workshop browser only. The system's own setting stays on.
 Read the two files first if you like, then install them:
 
 ```sh
 cd "$(mktemp -d)"
-~/Applications/RimOxide-0.9.5-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
+~/Applications/RimOxide-0.9.6-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
 sudo sh squashfs-root/usr/lib/install-webkit.sh
 ```
 
-Run it again if the Workshop closes with a message about the AppArmor profile after an update. To remove it, close RimOxide and run:
+Run it again if the Workshop tab says after an update that AppArmor is blocking it. To remove it, close RimOxide and run:
 
 ```sh
 sudo apparmor_parser -R /etc/apparmor.d/rimoxide-webkit
