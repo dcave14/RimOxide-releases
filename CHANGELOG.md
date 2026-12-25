@@ -2,6 +2,54 @@
 
 The newest version is at the top.
 
+## 0.9.5
+
+2026-12-25
+
+- **Everything is faster.** Scanning mods, reading what they need, sorting and
+  live checks take less time on big lists. Group View, the Size and Date
+  columns and scrolling are smoother. Restoring a checkpoint is quicker, and
+  background checks no longer hold up the window.
+- **Find the broken mod with less guessing.** Guided Bisect can now track down
+  problems that need two or more mods together, and has a fast mode for a
+  single culprit. You can step back, skip a split, and pin suspects or limit
+  the search to them.
+- **See what each bisect trial found.** RimOxide notices when a crash resets
+  your mod list, reads the game log and exit code, and watches for the error
+  you care about. Look at any trial, then act on the final report.
+- **Clearer game log reports.** Diagnostics name the mod and version behind a
+  file, show warnings, and can read the log from the previous game session.
+- **Fix problems in bulk.** The Problems list can fix several entries at once,
+  and mod details show what each mod is **Required by**.
+- **Look back at past launches.** Launch History now lets you browse earlier
+  launches, not only the last one.
+- **Do more with groups, search and rules.** Change whole groups at once. Search
+  for exact phrases in quotes, or use `supports:` and `has:rules`. Add comments
+  to your own rules and search them.
+- **Get a save back safely.** Restore a save from Launch Save Backups without
+  overwriting the one you have.
+- **Windows fixes.** In-app updates are more reliable.
+- **Linux fixes.** Closed games no longer leave processes behind, mods whose
+  file names differ only in capital letters load correctly, and the built-in
+  Workshop browser is steadier.
+- **Better Mac support.** RimOxide now works with the Steam app on Mac for
+  Workshop subscriptions and downloads, and follows Mac folders and the Trash.
+
+## 0.9.4
+
+2026-12-24
+
+- **Find commands faster.** Press **Ctrl+K** on Windows or Linux to search
+  commands. The toolbar and keyboard focus are easier to follow.
+- **Work with large mod lists.** Scrolling and editing stay responsive with
+  thousands of mods. RimOxide now recognizes a Workshop folder that links to
+  a directory with a different name.
+- **Use smaller windows.** Profile, import, export and update controls stay
+  within reach. Confirmation dialogs close when the action no longer applies.
+- **Launch on Mac and Linux.** After a direct launch, Steam can now show that
+  RimWorld has exited while RimOxide stays open. Save listings also stay
+  available while the game rotates autosaves.
+
 ## 0.9.3
 
 2026-12-20
@@ -85,7 +133,7 @@ The newest version is at the top.
   inside `.rimoxide-update` for recovery options. The manual download remains
   available for installations that do not meet the in-app update checks.
 - **Source column and sorting:** Added an optional **Source** column in the active and
-  inactive mod lists (switched from the Columns menu). It marks official game and DLC
+  inactive mod lists (switched from the Columns menu). It marks base game and DLC
   content, local Mods folders and Steam Workshop items, highlights which copy a row
   uses when both are installed, and sorts by source with three clicks.
 - **Clearer icons:** Sharper mod source artwork and a dedicated **Save** toolbar icon

@@ -157,7 +157,7 @@ Read the two files first if you like, then install them:
 
 ```sh
 cd "$(mktemp -d)"
-~/Applications/RimOxide-0.9.3-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
+~/Applications/RimOxide-0.9.5-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
 sudo sh squashfs-root/usr/lib/install-webkit.sh
 ```
 
@@ -202,7 +202,7 @@ the one that was published:
 
 1. Open PowerShell in the folder that holds the zip. In File Explorer, type `powershell` in the address bar
    and press Enter.
-2. Run `Get-FileHash .\RimOxide-0.9.3-windows-x64.zip`, with the name of the zip you downloaded.
+2. Run `Get-FileHash .\RimOxide-0.9.5-windows-x64.zip`, with the name of the zip you downloaded.
 3. Compare the long code under **Hash** with the zip's line in SHA256SUMS.txt on the release page, or with
    the "sha256:" value GitHub shows beside the file. Upper and lower case do not matter, but every other
    character must be the same. If they differ, delete the zip and tell us.
@@ -335,7 +335,7 @@ RimOxide never sends your mod list, profiles, saves, logs or file paths.
 
 ## Known issues
 
-- Windows may warn you the first time, and with Smart App Control on, RimOxide will not run.
+- Windows may warn you the first time; Smart App Control has not been tried yet.
 - The Linux version is new and tried on one PC only. See [its known issues](KNOWN-ISSUES.md#linux).
 - Checkpoints are optional backups. The first one of a big setup is slow; later ones are quick.
   Starting RimOxide is not affected.

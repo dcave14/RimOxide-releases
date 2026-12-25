@@ -106,10 +106,10 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-Fifteen of the icons in the table are among those Lucide derives from the Feather project, and
+Sixteen of the icons in the table are among those Lucide derives from the Feather project, and
 carry Feather's MIT licence as well: `arrow-left`, `arrow-right`, `check`, `chevron-down`,
-`chevron-right`, `chevron-up`, `download`, `external-link`, `moon`, `plus`, `power`, `search`,
-`shield`, `square`, `x`.
+`chevron-right`, `chevron-up`, `download`, `external-link`, `info`, `moon`, `plus`, `power`,
+`search`, `shield`, `square`, `x`.
 
 ```text
 The MIT License (MIT)
