@@ -2,6 +2,29 @@
 
 The newest version is at the top.
 
+## 0.9.7
+
+2026-12-25
+
+- **Cleaner left sidebar and aligned hover tooltips.** Grouped the sidebar into
+  three balanced sections (**Rules / Saves / Backups**, **Update log /
+  Player.log / Launch history**, and **Import / Guided bisect / Commands**) with
+  **Reload**, **Theme**, and **Settings** pinned at the bottom. Fixed the
+  Profile tooltip overlapping the sidebar edge, matched Profile hover styling to
+  the rest of the sidebar, and lowered the expanded height thresholds so
+  1280×800 at 125% keeps full rows instead of collapsing to the compact menu.
+- **Vertically resizable `Player.log` sections.** Drag the horizontal dividers
+  between the log entry list and the details pane — and between matched mod
+  candidates and the raw log excerpt — to size each section freely, with
+  double-click to reset and proportions preserved across window resizes.
+- **Leftover folder cleanup moved to Settings.** **Remove leftover folders** now
+  lives in **Settings → Game & folders** right beneath your Workshop folder,
+  while keeping `LEFTOVER` tags in the Inactive list, the Details **Remove all**
+  button, and the Commands palette action.
+- **Guided Bisect closes on Escape or outside click.** Clicking outside the
+  Guided Bisect dialog or pressing Escape now hides it just like every other
+  modal, keeping any active bisect recovery record intact.
+
 ## 0.9.6
 
 2026-12-25

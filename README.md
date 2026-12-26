@@ -164,7 +164,7 @@ Read the two files first if you like, then install them:
 
 ```sh
 cd "$(mktemp -d)"
-~/Applications/RimOxide-0.9.6-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
+~/Applications/RimOxide-0.9.7-linux-x86_64.AppImage --appimage-extract 'usr/lib/*'
 sudo sh squashfs-root/usr/lib/install-webkit.sh
 ```
 
