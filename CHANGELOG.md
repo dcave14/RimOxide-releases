@@ -2,6 +2,39 @@
 
 The newest version is at the top.
 
+## 0.9.8
+
+2026-12-29
+
+- **Safer modlists, duplicate copies, and capitalization repair.** RimOxide now
+  detects mixed-case or space-padded entries in `ModsConfig.xml` that can stop
+  RimWorld from activating mods or DLCs, holds launch until repaired, and offers
+  one-click lossless repair with an automatic backup. Duplicate active entries
+  and missing chosen copies now resolve cleanly without guessing or jumping to a
+  rival copy, and switching between profiles with the same settled copy keeps
+  duplicate warnings quiet.
+- **Hardened checkpoints, restored profiles, and game-settings writes.**
+  Interrupted checkpoint deletions re-check pins and active restored profiles
+  before continuing, restored-profile teardown checks nested saves and scenarios
+  recursively by content hash, and game-settings writes drain cleanly on close,
+  respect pinned auto-config files, and isolate recovery journals per config
+  folder.
+- **Windows updater and data-safety hardening.** Added a durable data-access
+  guard and safer cold-recovery path for interrupted Windows updates, preserved
+  files written by newer RimOxide versions instead of overwriting them, and
+  resolved Windows data directories cleanly across NTFS junctions.
+- **More reliable Workshop downloads, unsubscribes, and imports.** Fixed
+  same-version redownloads, large unsubscribe batches, pending-removal update
+  filtering, incomplete Steam manifests, and interrupted swap recovery. Damaged
+  import recovery journals no longer block startup and can be reviewed or set
+  aside safely while keeping your modlist usable.
+- **Sharper UI, layout, and scale performance.** Refreshed icons, Problems dock
+  alignment, `Player.log` and Backups layouts, and danger styling on destructive
+  confirmations. Added clearer disabled-button tooltips across modals and
+  settings, fixed `Problems` Fix menus, command-palette typing + Enter races,
+  and aborted split/column drags, and eliminated steady-frame disk I/O and
+  large-library bottlenecks across thousands of mods.
+
 ## 0.9.7
 
 2026-12-25
